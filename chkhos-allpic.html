@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>คลังรูปภาพกิจกรรมโรงพยาบาลเชียงขวัญ</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Kanit', sans-serif; }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-blue-200 to-purple-200 min-h-screen">
+
+<div class="max-w-6xl mx-auto p-6">
+
+  <h1 class="text-4xl font-bold text-center text-blue-900 mb-8">
+    ระบบคลังรูปภาพกิจกรรมโรงพยาบาลเชียงขวัญ
+  </h1>
+
+  <!-- Header -->
+  <div class="bg-blue-700 text-white rounded-t-xl px-6 py-3 flex justify-between">
+    <span>📷 ภาพกิจกรรมหน่วยงาน</span>
+    <span id="count">จำนวน 0 กิจกรรม</span>
+  </div>
+
+  <!-- Grid -->
+  <div id="gallery" class="bg-white rounded-b-xl p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+
+    <div id="loading" class="col-span-full flex justify-center">
+      <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbz03iUbYKyR9kaxprYyuaNp7xHuNUgtizQwXTo7wP5oGy8EIUht-IBvABifJ5ahmg3kSA/exec";
+
+// fallback รูป
+const fallbackImg = "https://via.placeholder.com/400x250?text=No+Image";
+
+async function loadGallery() {
+  try {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+
+    document.getElementById("loading")?.remove();
+    document.getElementById("count").innerText = `จำนวน ${data.length} กิจกรรม`;
+
+    const gallery = document.getElementById("gallery");
+
+    if (data.length === 0) {
+      gallery.innerHTML += `<div class="col-span-full text-center">ไม่พบข้อมูล</div>`;
+      return;
+    }
+
+    data.forEach(item => {
+
+      const img = item.Image || fallbackImg;
+
+      gallery.innerHTML += `
+        <div class="bg-white rounded-xl shadow hover:shadow-xl transition overflow-hidden cursor-pointer"
+             onclick="openLink('${item.ImageURL}')">
+
+          <div class="relative">
+            <img src="${img}" class="w-full h-48 object-cover">
+
+            <div class="absolute top-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded">
+              ${item.Category || '-'}
+            </div>
+          </div>
+
+          <div class="p-4">
+            <p class="text-xs text-gray-500">📅 ${item.Date}</p>
+            <h2 class="font-semibold text-lg">${item.Title}</h2>
+            <p class="text-gray-500 text-sm">${item.Description || ''}</p>
+          </div>
+        </div>
+      `;
+    });
+
+  } catch (err) {
+    document.getElementById("loading").innerText = "โหลดข้อมูลไม่สำเร็จ";
+  }
+}
+
+function openLink(url) {
+  if (!url) return alert("ไม่มีลิงก์");
+  window.open(url, '_blank');
+}
+
+loadGallery();
+</script>
+
+</body>
+</html>
